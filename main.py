@@ -1,0 +1,28 @@
+from aiogram import Bot, Dispatcher
+from config.config import load_config
+from handlers import user, other, lifecycle
+import asyncio
+import logging
+
+async def main():
+
+    config = load_config()
+
+    logging.basicConfig(
+        level=config.log.log_level,
+        format=config.log.format
+        )
+
+    bot = Bot(token=config.bot.token)
+    dp = Dispatcher(storage=config.bot.storage)
+
+    dp.startup.register(lifecycle.on_startup)
+    dp.shutdown.register(lifecycle.on_shutdown)
+    
+    dp.include_router(user.router)
+    dp.include_router(other.router)
+
+
+    await dp.start_polling(bot)
+
+asyncio.run(main())
