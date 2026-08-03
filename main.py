@@ -1,6 +1,6 @@
 from aiogram import Bot, Dispatcher
 from config.config import load_config
-from handlers import user, other, lifecycle
+from handlers import user, other, lifecycle, support
 import asyncio
 import logging
 
@@ -18,7 +18,8 @@ async def main():
 
     dp.startup.register(lifecycle.on_startup)
     dp.shutdown.register(lifecycle.on_shutdown)
-    
+
+    dp.include_router(support.router)
     dp.include_router(user.router)
     dp.include_router(other.router)
 

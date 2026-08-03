@@ -35,6 +35,9 @@ def create_inline_kb(width: int,
 
     return kb_builder.as_markup()
 
+
 tickets_kb = create_inline_kb(2, new_ticket="Создать новый тикет", my_tickets="Мои тикеты")
+
+main_kb = create_inline_kb(2, support="Поддержка")
 
 

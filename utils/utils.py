@@ -10,14 +10,15 @@ def new_user(uid):
 
 def create_new_ticket(uid):
     uid = str(uid)
-    new_ticket = str(int(tickets[next(reversed(tickets))]) + 1) if tickets else "1"
-    tickets[uid][new_ticket] = {}
-    tickets[uid][new_ticket]["questions"] = []
-    tickets[uid][new_ticket]["answers"] = []
+    new_ticket = str(int(list(tickets.keys())[-1]) + 1) if tickets else "1"
+    tickets[new_ticket][uid] = {}
+    tickets[new_ticket][uid]["questions"] = []
+    tickets[new_ticket][uid]["answers"] = []
+    return new_ticket
 
 def get_tickets(uid):
     uid = str(uid)
-    buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets[uid]}
+    buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets}
     return buttons
 
 
