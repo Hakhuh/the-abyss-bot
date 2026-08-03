@@ -81,3 +81,4 @@ async def support_handler(message: Message, state: FSMContext):
     ticket_now = data.get("ticket_now")
     tickets[ticket_now][uid]["questions"].append(f"{datetime.now().strftime("%H:%M:%S")}\n Вы: {message.text}")
     await message.answer(text="Сообщение доставлено в поддержку✅")  
+
