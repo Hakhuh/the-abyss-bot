@@ -4,7 +4,6 @@ from utils.utils import get_tickets, get_history
 from callbacks.callbacks import TicketsFactory
 from keyboards.keyboards import create_inline_kb
 from states.states import FSMSupport
-from datetime import datetime
 from aiogram import Router, F
 from aiogram.filters import Command, StateFilter
 from aiogram.fsm.state import default_state
@@ -19,11 +18,11 @@ router.callback_query.filter(F.from_user.id.in_(admins))
 
 
 @router.callback_query(F.data == "support", StateFilter(default_state))
-async def admin_tickets_handler(cb: CallbackQuery, state: FSMContext):
+async def admin_tickets_handler(cb: CallbackQuery):
     buttons = get_tickets()
     await cb.message.edit_text(
         text=LEXICON_RU["admin_tickets"],
-        reply_markup=create_inline_kb(3, **buttons)
+        reply_markup=create_inline_kb(3, last_btn="Назад", last_btn_callback="back" **buttons, del_ticket="❌Удалить тикет❌")
         )
 
 

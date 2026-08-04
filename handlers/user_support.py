@@ -36,8 +36,49 @@ async def my_tickets_handler(cb: CallbackQuery):
     buttons = get_tickets(cb.from_user.id)
     await cb.message.edit_text(
         text=LEXICON_RU["my_tickets"],
-        reply_markup=create_inline_kb(3, **buttons)
+        reply_markup=create_inline_kb(3, last_btn="Назад", last_btn_callback="back", **buttons, del_ticket="❌Удалить тикет❌")
         )
+
+
+@router.callback_query(F.data == "del_ticket", StateFilter(default_state))
+async def del_ticket_kb_handler(cb: CallbackQuery, state: FSMContext):
+    await state.set_state(FSMSupport.del_ticket)
+    buttons = get_tickets(cb.from_user.id)
+    await cb.message.edit_text(
+        text=LEXICON_RU["del_ticket"],
+        reply_markup=create_inline_kb(3, last_btn="Назад", last_btn_callback="back", **buttons)
+        )
+
+
+@router.callback_query(TicketsFactory.filter(), StateFilter(FSMSupport.del_ticket))
+async def want_to_del_ticket_handler(cb: CallbackQuery, callback_data: TicketsFactory, state: FSMContext):
+    await state.update_data(ticket=callback_data.user_ticket)
+    await cb.message.edit_text(
+        text=f"{LEXICON_RU["want_to_delete"]} {callback_data.user_ticket}? \nЕго нельзя будет восстановить",
+        reply_markup=create_inline_kb(2, not_delete="Нет не хочу", yes_delete="Да, удаляем")
+        )
+
+
+@router.callback_query(F.data == "not_delete", StateFilter(FSMSupport.del_ticket))
+async def not_delete(cb: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await cb.message.edit_text(
+        text=LEXICON_RU["not_delete"],
+        reply_markup=main_kb
+        )
+
+
+@router.callback_query(F.data == "yes_delete", StateFilter(FSMSupport.del_ticket))
+async def del_ticket(cb: CallbackQuery, state: FSMContext):
+    data = await state.get_data()
+    await state.clear()
+    ticket_to_delete = data.get("ticket")
+    del tickets[ticket_to_delete]
+    await cb.message.edit_text(
+        text=f"{LEXICON_RU["deleted"]} #{ticket_to_delete}",
+        reply_markup=main_kb
+        )
+    
 
 
 @router.callback_query(TicketsFactory.filter(), StateFilter(default_state))

@@ -19,14 +19,14 @@ def create_new_ticket(uid):
 def get_tickets(uid = None):
     if uid:
         uid = str(uid)
-        buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets}
+        buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets if uid in tickets[ticket]}
         return buttons
     else:
         buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets}
         return buttons
 
 async def get_history(ticket_now: str, update, user_type: str):
-    uid = str(update.from_user.id)
+    uid = [ticket_uid for ticket_uid in tickets[ticket_now].keys()][0]
     questions = tickets[ticket_now][uid]["questions"]
     answers = tickets[ticket_now][uid]["answers"]
     history = questions + answers
