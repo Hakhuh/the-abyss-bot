@@ -12,6 +12,7 @@ class log():
 class TgBot():
     token: str
     storage: MemoryStorage
+    admins: str
 
 @dataclass
 class Config():
@@ -25,7 +26,8 @@ def load_config():
     return Config(
         TgBot(
             token=os.getenv("token"),
-            storage=MemoryStorage()
+            storage=MemoryStorage(),
+            admins=[os.getenv("admin_ids")]
             ),
         log(
             log_level="INFO",

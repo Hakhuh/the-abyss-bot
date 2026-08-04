@@ -16,9 +16,24 @@ def create_new_ticket(uid):
     tickets[new_ticket][uid]["answers"] = []
     return new_ticket
 
-def get_tickets(uid):
-    uid = str(uid)
-    buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets}
-    return buttons
+def get_tickets(uid = None):
+    if uid:
+        uid = str(uid)
+        buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets}
+        return buttons
+    else:
+        buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets}
+        return buttons
 
+async def get_history(ticket_now: str, update, user_type: str):
+    uid = str(update.from_user.id)
+    questions = tickets[ticket_now][uid]["questions"]
+    answers = tickets[ticket_now][uid]["answers"]
+    history = questions + answers
+    if user_type == "admin":
+        await update.message.edit_text(text=f"{LEXICON_RU["show_history"]}\n\n{"\n\n".join(sorted(history))}")
+    else:
+        await update.answer(text=f"{LEXICON_RU["show_history"]}\n\n{"\n\n".join(sorted(history))}")
+
+        
 

@@ -1,6 +1,6 @@
 from lexicon.lexicon import LEXICON_RU
-from storage.storage import users, tickets
-from utils.utils import create_new_ticket, get_tickets
+from storage.storage import users, tickets, admins
+from utils.utils import create_new_ticket, get_tickets, get_history
 from callbacks.callbacks import TicketsFactory
 from keyboards.keyboards import create_inline_kb, tickets_kb, main_kb
 from states.states import FSMSupport
@@ -64,13 +64,9 @@ async def leave_support_handler(message: Message, state: FSMContext):
 
 @router.message(Command("history"), StateFilter(FSMSupport.in_support))
 async def get_history_handler(message: Message, state: FSMContext):
-    uid = str(message.from_user.id)
     data = await state.get_data()
     ticket_now = data.get("ticket_now")   
-    questions = tickets[ticket_now][uid]["questions"]
-    answers = tickets[ticket_now][uid]["answers"]
-    history = questions + answers
-    await message.answer(text=f"{LEXICON_RU["show_history"]}\n\n{"\n\n".join(sorted(history))}")
+    await get_history(ticket_now, message, "user")
     
 
 
@@ -79,6 +75,14 @@ async def support_handler(message: Message, state: FSMContext):
     uid = str(message.from_user.id)
     data = await state.get_data()
     ticket_now = data.get("ticket_now")
-    tickets[ticket_now][uid]["questions"].append(f"{datetime.now().strftime("%H:%M:%S")}\n Вы: {message.text}")
-    await message.answer(text="Сообщение доставлено в поддержку✅")  
+    if int(uid) in admins:
+        q_or_a = "answers"
+        user_type = "Поддержка"
+        sended_to = "пользователю"
+    else:
+        q_or_a = "questions"
+        user_type = "Вы"
+        sended_to = "в поддержку"
+    tickets[ticket_now][uid][q_or_a].append(f"{datetime.now().strftime("%H:%M:%S")}\n {user_type}: {message.text}")
+    await message.answer(text=f"Сообщение доставлено {sended_to}✅")  
 
