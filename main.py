@@ -1,8 +1,10 @@
 from aiogram import Bot, Dispatcher
 from config.config import load_config
 from handlers import user, other, lifecycle, user_support, admin_support
+from middleware.middleware import MaxTicketsMiddleware
 import asyncio
 import logging
+
 
 async def main():
 
@@ -24,6 +26,7 @@ async def main():
     dp.include_router(user.router)
     dp.include_router(other.router)
 
+    user_support.router.callback_query.outer_middleware(MaxTicketsMiddleware())
 
     await dp.start_polling(bot)
 

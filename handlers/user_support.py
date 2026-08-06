@@ -10,7 +10,7 @@ from aiogram.filters import Command, StateFilter
 from aiogram.fsm.state import default_state
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
-
+from aiogram import Bot
 
 router = Router()
 
@@ -23,12 +23,14 @@ async def support_tickets_handler(cb: CallbackQuery):
 
 
 @router.callback_query(F.data == "new_ticket", StateFilter(default_state))
-async def create_ticket_handler(cb: CallbackQuery):
+async def create_ticket_handler(cb: CallbackQuery, bot: Bot):
     new_ticket = create_new_ticket(cb.from_user.id)
     await cb.message.edit_text(
         text=f"{LEXICON_RU["new_ticket"]}{new_ticket}",
         reply_markup=tickets_kb
         )
+    for uid in admins:
+        await bot.send_message(chat_id=uid, text=f"{LEXICON_RU["support_new_ticket_notification"]} #{new_ticket}")
 
 
 @router.callback_query(F.data == "my_tickets", StateFilter(default_state))
@@ -36,17 +38,20 @@ async def my_tickets_handler(cb: CallbackQuery):
     buttons = get_tickets(cb.from_user.id)
     await cb.message.edit_text(
         text=LEXICON_RU["my_tickets"],
-        reply_markup=create_inline_kb(3, last_btn="Назад", last_btn_callback="back", **buttons, del_ticket="❌Удалить тикет❌")
+        reply_markup=create_inline_kb(3, **buttons, last_btn1="❌Удалить тикет❌", last_btn_callback1="del_ticket", last_btn2="Назад", last_btn_callback2="back")
         )
 
 
 @router.callback_query(F.data == "del_ticket", StateFilter(default_state))
 async def del_ticket_kb_handler(cb: CallbackQuery, state: FSMContext):
     await state.set_state(FSMSupport.del_ticket)
-    buttons = get_tickets(cb.from_user.id)
+    uid = cb.from_user.id
+    if cb.from_user.id in admins:
+        uid = None
+    buttons = get_tickets(uid)
     await cb.message.edit_text(
         text=LEXICON_RU["del_ticket"],
-        reply_markup=create_inline_kb(3, last_btn="Назад", last_btn_callback="back", **buttons)
+        reply_markup=create_inline_kb(3, **buttons, last_btn="Назад", last_btn_callback="back",)
         )
 
 
@@ -94,7 +99,7 @@ async def start_support_handler(cb: CallbackQuery, callback_data: TicketsFactory
         await cb.message.answer(text=f"Найдены сообщения от поддержки:\n{'\n\nПоддержка: '.join(tickets[ticket_now][uid]["answers"])}")
 
 
-@router.message(Command("leave"), StateFilter(FSMSupport.in_support))
+@router.message(Command("leave"), ~StateFilter(default_state))
 async def leave_support_handler(message: Message, state: FSMContext):
     await state.clear()
     await message.answer(
@@ -112,7 +117,7 @@ async def get_history_handler(message: Message, state: FSMContext):
 
 
 @router.message(StateFilter(FSMSupport.in_support))
-async def support_handler(message: Message, state: FSMContext):
+async def support_handler(message: Message, state: FSMContext, bot: Bot):
     uid = str(message.from_user.id)
     data = await state.get_data()
     ticket_now = data.get("ticket_now")
@@ -120,10 +125,16 @@ async def support_handler(message: Message, state: FSMContext):
         q_or_a = "answers"
         user_type = "Поддержка"
         sended_to = "пользователю"
+        uid = [ticket_uid for ticket_uid in tickets[ticket_now].keys()][0]
     else:
         q_or_a = "questions"
         user_type = "Вы"
         sended_to = "в поддержку"
     tickets[ticket_now][uid][q_or_a].append(f"{datetime.now().strftime("%H:%M:%S")}\n {user_type}: {message.text}")
-    await message.answer(text=f"Сообщение доставлено {sended_to}✅")  
+    await message.answer(text=f"Сообщение доставлено {sended_to}✅")
+    if uid != str(message.from_user.id):
+        await bot.send_message(
+            chat_id=uid,
+            text=f"{LEXICON_RU["user_notification"]} {ticket_now}\n Сообщение: {message.text}"
+            )
 

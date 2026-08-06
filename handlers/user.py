@@ -16,6 +16,5 @@ async def start_handler(message: Message):
         LEXICON_RU["/start"],
         reply_markup=main_kb
         )
-    print(message.from_user.id)
 
 

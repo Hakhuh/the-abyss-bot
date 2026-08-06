@@ -5,11 +5,10 @@ from lexicon.lexicon import LEXICON_BUTTONS
 
 def create_inline_kb(width: int,
                      *args: str,
-                     last_btn: str | None = None,
-                     last_btn_callback: str = "last_btn",
                      **kwargs: str
                      ) -> InlineKeyboardMarkup:
-    
+
+    last_btns = {}
     kb_builder = InlineKeyboardBuilder()
     buttons: list[InlineKeyboardButton] = []
 
@@ -21,17 +20,29 @@ def create_inline_kb(width: int,
             ))
     if kwargs:
         for button, text in kwargs.items():
-            buttons.append(InlineKeyboardButton(
-                text=text,
-                callback_data=button))
+            if not (button.startswith("last_btn") or button.startswith("last_btn_callback")): 
+                buttons.append(InlineKeyboardButton(
+                    text=text,
+                    callback_data=button))
+            else:
+                if not button.startswith("last_btn_callback"):
+                    last_btns[text] = None
+                else:
+                    for lb_text in last_btns.copy():
+                        if last_btns[lb_text]:
+                            continue
+                        else:
+                            last_btns[lb_text] = text
+        
 
     kb_builder.row(*buttons, width=width)
 
-    if last_btn:
-        kb_builder.row(InlineKeyboardButton(
-            text=last_btn,
-            callback_data=last_btn_callback
-        ))
+    if last_btns:
+        for text, button in last_btns.items():
+            kb_builder.row(InlineKeyboardButton(
+                text=text,
+                callback_data=button
+                ))
 
     return kb_builder.as_markup()
 

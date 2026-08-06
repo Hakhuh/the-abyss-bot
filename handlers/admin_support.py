@@ -22,7 +22,7 @@ async def admin_tickets_handler(cb: CallbackQuery):
     buttons = get_tickets()
     await cb.message.edit_text(
         text=LEXICON_RU["admin_tickets"],
-        reply_markup=create_inline_kb(3, last_btn="Назад", last_btn_callback="back" **buttons, del_ticket="❌Удалить тикет❌")
+        reply_markup=create_inline_kb(3, **buttons, last_btn1="❌Удалить тикет❌", last_btn_callback1="del_ticket", last_btn2="Назад", last_btn_callback2="back")
         )
 
 
