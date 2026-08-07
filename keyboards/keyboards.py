@@ -1,4 +1,4 @@
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, BotCommand
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from lexicon.lexicon import LEXICON_BUTTONS
 
@@ -47,8 +47,15 @@ def create_inline_kb(width: int,
     return kb_builder.as_markup()
 
 
-tickets_kb = create_inline_kb(2, new_ticket="Создать новый тикет", my_tickets="Мои тикеты")
+tickets_kb = create_inline_kb(2, new_ticket="Создать новый тикет", my_tickets="Мои тикеты", start="Назад")
 
 main_kb = create_inline_kb(2, support="Поддержка")
 
-
+menu = [
+    BotCommand(command="/start",
+               description="Перезапуск бота (НЕ СРАБОТАЕТ ЕСЛИ ВЫ В ЧАТЕ С ПОДДЕРЖКОЙ)"),
+    BotCommand(command="/leave",
+               description="Выйти из поддержки (РАБОТАЕТ ТОЛЬКО ВНУТРИ ЧАТА С ПОДДЕРЖКОЙ)"),
+    BotCommand(command="/history",
+               description="Просмотреть историю сообщений с поддержкой (РАБОТАЕТ ТОЛЬКО ВНУТРИ ЧАТА С ПОДДЕРЖКОЙ)")
+    ]

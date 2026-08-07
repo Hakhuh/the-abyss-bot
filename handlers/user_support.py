@@ -38,7 +38,7 @@ async def my_tickets_handler(cb: CallbackQuery):
     buttons = get_tickets(cb.from_user.id)
     await cb.message.edit_text(
         text=LEXICON_RU["my_tickets"],
-        reply_markup=create_inline_kb(3, **buttons, last_btn1="❌Удалить тикет❌", last_btn_callback1="del_ticket", last_btn2="Назад", last_btn_callback2="back")
+        reply_markup=create_inline_kb(3, **buttons, last_btn1="❌Удалить тикет❌", last_btn_callback1="del_ticket", last_btn2="Назад", last_btn_callback2="support")
         )
 
 
@@ -51,8 +51,20 @@ async def del_ticket_kb_handler(cb: CallbackQuery, state: FSMContext):
     buttons = get_tickets(uid)
     await cb.message.edit_text(
         text=LEXICON_RU["del_ticket"],
-        reply_markup=create_inline_kb(3, **buttons, last_btn="Назад", last_btn_callback="back",)
-        )
+            reply_markup=create_inline_kb(3, **buttons, last_btn="Назад", last_btn_callback="back_in_delete",)
+            )
+
+    @router.callback_query(F.data == "back_in_delete")
+    async def back_in_delete_handler(cb: CallbackQuery, state: FSMContext):
+        await state.clear()
+        uid = cb.from_user.id
+        if uid in admins:
+            uid = None
+        buttons = get_tickets(uid)
+        await cb.message.edit_text(
+            text=LEXICON_RU["my_tickets"],
+            reply_markup=create_inline_kb(3, **buttons, last_btn1="❌Удалить тикет❌", last_btn_callback1="del_ticket", last_btn2="Назад", last_btn_callback2="start")
+            )
 
 
 @router.callback_query(TicketsFactory.filter(), StateFilter(FSMSupport.del_ticket))

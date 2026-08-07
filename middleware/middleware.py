@@ -10,11 +10,13 @@ class MaxTicketsMiddleware(BaseMiddleware):
             user = data.get("event_from_user")
 
             if user.id in cache:
-                await event.message.answer(text=LEXICON_RU["cant_create_ticket"])
+                await event.message.edit_text(
+                    text=LEXICON_RU["cant_create_ticket"],
+                    reply_markup=event.message.reply_markup)
                 return
 
             cache[user.id] = True
 
-        await handler(event, data)            
+        return await handler(event, data)            
 
         
