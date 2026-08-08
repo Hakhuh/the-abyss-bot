@@ -15,9 +15,16 @@ class TgBot():
     admins: str
 
 @dataclass
+class RCON():
+    rcon_port: int
+    rcon_pass: str
+    domain: str
+
+@dataclass
 class Config():
     bot: TgBot
     log: log
+    RCON: RCON
 
 def load_config():
     load_dotenv()
@@ -31,7 +38,12 @@ def load_config():
             ),
         log(
             log_level="INFO",
-            format="#%(levelname)-8s [%(asctime)s] %(filename)s:%(lineno)d - %(name)s - %(message)s"
+            format="[%(asctime)s %(levelname)-8s] %(filename)s:%(lineno)d - %(name)s - %(message)s"
+            ),
+        RCON(
+            rcon_port=os.getenv("rcon_port"),
+            rcon_pass=os.getenv("rcon_pass"),
+            domain=os.getenv("domain")
             )
         
         )

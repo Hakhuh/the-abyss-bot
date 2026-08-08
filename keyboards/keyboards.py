@@ -1,7 +1,6 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, BotCommand
 from aiogram.utils.keyboard import InlineKeyboardBuilder
-from lexicon.lexicon import LEXICON_BUTTONS
-
+from utils.utils import get_online
 
 def create_inline_kb(width: int,
                      *args: str,
@@ -15,7 +14,7 @@ def create_inline_kb(width: int,
     if args:
         for button in args:
             buttons.append(InlineKeyboardButton(
-                text=LEXICON_BUTTONS[button] if button in LEXICON_BUTTONS else button,
+                text=button,
                 callback_data=button
             ))
     if kwargs:
@@ -49,7 +48,9 @@ def create_inline_kb(width: int,
 
 tickets_kb = create_inline_kb(2, new_ticket="Создать новый тикет", my_tickets="Мои тикеты", start="Назад")
 
-main_kb = create_inline_kb(2, support="Поддержка")
+async def get_main_kb():
+    online = await get_online()
+    return create_inline_kb(2, support="Поддержка", chat="Чат с игроками на сервере", last_btn1=f"Онлайн: {online}", last_btn_callback1="online")
 
 menu = [
     BotCommand(command="/start",

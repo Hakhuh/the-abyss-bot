@@ -2,7 +2,7 @@ from lexicon.lexicon import LEXICON_RU
 from storage.storage import users, tickets, admins
 from utils.utils import create_new_ticket, get_tickets, get_history
 from callbacks.callbacks import TicketsFactory
-from keyboards.keyboards import create_inline_kb, tickets_kb, main_kb
+from keyboards.keyboards import create_inline_kb, tickets_kb, get_main_kb
 from states.states import FSMSupport
 from datetime import datetime
 from aiogram import Router, F
@@ -11,8 +11,10 @@ from aiogram.fsm.state import default_state
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 from aiogram import Bot
+import logging
 
 router = Router()
+logger = logging.getLogger(__name__)
 
 @router.callback_query(F.data == "support", StateFilter(default_state))
 async def support_tickets_handler(cb: CallbackQuery):
@@ -54,6 +56,7 @@ async def del_ticket_kb_handler(cb: CallbackQuery, state: FSMContext):
             reply_markup=create_inline_kb(3, **buttons, last_btn="Назад", last_btn_callback="back_in_delete",)
             )
 
+
     @router.callback_query(F.data == "back_in_delete")
     async def back_in_delete_handler(cb: CallbackQuery, state: FSMContext):
         await state.clear()
@@ -79,6 +82,7 @@ async def want_to_del_ticket_handler(cb: CallbackQuery, callback_data: TicketsFa
 @router.callback_query(F.data == "not_delete", StateFilter(FSMSupport.del_ticket))
 async def not_delete(cb: CallbackQuery, state: FSMContext):
     await state.clear()
+    main_kb = await get_main_kb()
     await cb.message.edit_text(
         text=LEXICON_RU["not_delete"],
         reply_markup=main_kb
@@ -89,12 +93,14 @@ async def not_delete(cb: CallbackQuery, state: FSMContext):
 async def del_ticket(cb: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     await state.clear()
+    main_kb = await get_main_kb()
     ticket_to_delete = data.get("ticket")
     del tickets[ticket_to_delete]
     await cb.message.edit_text(
         text=f"{LEXICON_RU["deleted"]} #{ticket_to_delete}",
         reply_markup=main_kb
         )
+    logger.info("ticket %s deleted", ticket_to_delete)
     
 
 
@@ -114,6 +120,7 @@ async def start_support_handler(cb: CallbackQuery, callback_data: TicketsFactory
 @router.message(Command("leave"), ~StateFilter(default_state))
 async def leave_support_handler(message: Message, state: FSMContext):
     await state.clear()
+    main_kb = await get_main_kb()
     await message.answer(
         text=LEXICON_RU["leave_support"],
         reply_markup=main_kb

@@ -1,12 +1,25 @@
 from storage.storage import users, tickets
-from keyboards.keyboards import create_inline_kb
 from lexicon.lexicon import LEXICON_RU
 from callbacks.callbacks import TicketsFactory
+from config.config import load_config
+import aiohttp
+import logging
+import aiomcrcon
+
+config = load_config()
+
+domain = config.RCON.domain
+rcon_port = config.RCON.rcon_port
+rcon_pass = config.RCON.rcon_pass
+
+logger = logging.getLogger(__name__)
 
 def new_user(uid):
     uid = str(uid)
     if uid not in users:
-        pass
+        users[uid] = {}
+    logger.info("new user in bot, user id: %s", uid)
+    
 
 def create_new_ticket(uid):
     uid = str(uid)
@@ -14,7 +27,9 @@ def create_new_ticket(uid):
     tickets[new_ticket][uid] = {}
     tickets[new_ticket][uid]["questions"] = []
     tickets[new_ticket][uid]["answers"] = []
+    logger.info("new ticket created, ticket: %s", new_ticket)
     return new_ticket
+
 
 def get_tickets(uid = None):
     if uid:
@@ -24,6 +39,7 @@ def get_tickets(uid = None):
     else:
         buttons = {TicketsFactory(user_ticket=str(ticket)).pack(): f"#{ticket}" for ticket in tickets}
         return buttons
+    
 
 async def get_history(ticket_now: str, update, user_type: str):
     uid = [ticket_uid for ticket_uid in tickets[ticket_now].keys()][0]
@@ -35,5 +51,29 @@ async def get_history(ticket_now: str, update, user_type: str):
     else:
         await update.answer(text=f"{LEXICON_RU["show_history"]}\n\n{"\n\n".join(sorted(history))}")
 
+
+async def get_online():
+    url = f"https://api.mcsrvstat.us/3/{domain}"
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(url) as response:
+                result = await response.json()
+        online_now = result["players"]["online"]
+        max_online = result["players"]["max"]
+    except Exception as e:
+        logger.error("Error when connected to %s. \n%s", url, e)
+        online_now = 0
+        max_online = 0
+    return f"{online_now}/{max_online}"
+
+
+async def send_command(command: str):
+    async with aiomcrcon.Client(domain, rcon_port, rcon_pass) as client:
+        try:
+            resp, _ = await client.send_cmd(command)
+            logger.info("sended command to server %s. Command: %s", domain, command)
+            return resp
+        except Exception as e:
+            logger.error("error when sending command %s to server %s.\nError: %s", command, domain, e)
         
 
