@@ -1,12 +1,16 @@
 from lexicon.lexicon import LEXICON_RU
-from storage.storage import users, tickets, admins
+from storage.storage import in_chat
 from keyboards.keyboards import create_inline_kb, get_main_kb
+from states.states import FSMChat
+from utils.utils import send_command
 from aiogram import Router, F
 from aiogram.filters import Command, StateFilter
 from aiogram.fsm.state import default_state
 from aiogram.types import CallbackQuery, Message
+from aiogram.fsm.context import FSMContext
+from urlextract import URLExtract
 
-
+ext = URLExtract()
 router = Router()
 
 
@@ -26,4 +30,24 @@ async def help_handler(message: Message):
         reply_markup=main_kb
         )
 
+@router.callback_query(F.data == "chat")
+async def chat_handler(cb: CallbackQuery, state: FSMContext):
+    await state.set_state(FSMChat.in_chat)
+    await cb.message.edit_text(text=LEXICON_RU["in_chat"])
+    in_chat.add(cb.from_user.id)
 
+@router.message(StateFilter(FSMChat.in_chat))
+async def send_message_to_server(message: Message):
+
+    if ext.has_urls(message.text):
+        await message.answer(LEXICON_RU["no_urls"])
+        return
+    
+    name = message.from_user.username
+    resp = await send_command(f'tellraw @a "[{name}]: {message.text}"')
+    
+    if resp is False:
+        await message.answer(LEXICON_RU["chat_down"])
+        return
+    
+    await message.answer(LEXICON_RU["chat_succesfull"])

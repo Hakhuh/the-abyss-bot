@@ -5,6 +5,7 @@ from aiogram.filters import Command, CommandObject
 from lexicon.lexicon import LEXICON_RU
 from storage.storage import admins
 from utils.utils import send_command
+import re
 
 router = Router()
 router.message.filter(F.from_user.id.in_(admins))
@@ -16,9 +17,15 @@ async def send_command_to_server(message: Message, command: CommandObject):
     if command.args is None:
         await message.answer(text=LEXICON_RU["command_is_none"])
     else:
+
         cmd_to_serv = command.args
         resp = await send_command(cmd_to_serv)
-        await message.answer(text=LEXICON_RU["command_succesfull"])
+
         if not resp:
+            await message.answer(text=LEXICON_RU["command_down"])
             resp = LEXICON_RU["no_answer"]
+        else:
+            await message.answer(text=LEXICON_RU["command_succesfull"])
+
+        resp = re.sub(r'\u00a7.', '', resp)
         await message.answer(text=resp)

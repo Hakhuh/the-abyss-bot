@@ -1,10 +1,12 @@
-from storage.storage import users, tickets
+from storage.storage import users, tickets, in_chat
 from lexicon.lexicon import LEXICON_RU
 from callbacks.callbacks import TicketsFactory
 from config.config import load_config
+from aiogram import Bot
 import aiohttp
 import logging
 import aiomcrcon
+import asyncio
 
 config = load_config()
 
@@ -68,12 +70,43 @@ async def get_online():
 
 
 async def send_command(command: str):
-    async with aiomcrcon.Client(domain, rcon_port, rcon_pass) as client:
-        try:
+    try:
+        async with aiomcrcon.Client(domain, rcon_port, rcon_pass) as client:
+        
             resp, _ = await client.send_cmd(command)
             logger.info("sended command to server %s. Command: %s", domain, command)
             return resp
-        except Exception as e:
-            logger.error("error when sending command %s to server %s.\nError: %s", command, domain, e)
         
+    except Exception as e:
+            
+            logger.error("error when sending command %s to server %s.\nError: %s", command, domain, e)
+            return False
 
+
+async def rcon_connect():
+    global rcon
+    try:
+        rcon = aiomcrcon.Client(domain, rcon_port, rcon_pass)
+        await rcon.connect()
+    except aiomcrcon.RCONConnectionError as e:
+        logger.error("Error when connecting to rcon\nError: %s", e)
+
+
+async def chat_poll(bot: Bot):
+
+    await rcon_connect()
+    
+    while True:
+        try:
+            resp, _ = await rcon.send_cmd("chatpull")
+            if resp:
+                for msg in resp.split("\n"):
+                    if msg:
+                        if in_chat:
+                            for uid in in_chat:
+                                await bot.send_message(chat_id=uid, text=msg)
+        except Exception as e:
+            logger.error("Error when sending command\nError: %s", e)
+            await rcon_connect()
+
+        await asyncio.sleep(10)
