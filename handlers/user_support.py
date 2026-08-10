@@ -1,9 +1,9 @@
 from lexicon.lexicon import LEXICON_RU
-from storage.storage import users, tickets, admins
+from storage.storage import tickets, admins, in_chat
 from utils.utils import create_new_ticket, get_tickets, get_history
 from callbacks.callbacks import TicketsFactory
 from keyboards.keyboards import create_inline_kb, tickets_kb, get_main_kb
-from states.states import FSMSupport
+from states.states import FSMSupport, FSMChat
 from datetime import datetime
 from aiogram import Router, F
 from aiogram.filters import Command, StateFilter
@@ -118,11 +118,19 @@ async def start_support_handler(cb: CallbackQuery, callback_data: TicketsFactory
 
 
 @router.message(Command("leave"), ~StateFilter(default_state))
-async def leave_support_handler(message: Message, state: FSMContext):
+async def leave_handler(message: Message, state: FSMContext):
+
+    uid = message.from_user.id
+    state_now = await state.get_state()
+
+    if state_now == FSMChat.in_chat:
+        if uid in in_chat:
+            del in_chat[uid]
+
     await state.clear()
     main_kb = await get_main_kb()
     await message.answer(
-        text=LEXICON_RU["leave_support"],
+        text=LEXICON_RU["leave"],
         reply_markup=main_kb
         )
 

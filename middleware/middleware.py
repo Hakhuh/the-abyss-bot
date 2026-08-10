@@ -1,23 +1,23 @@
-from cachetools import TTLCache
+from storage.storage import tickets_cache, chat_max_msg
 from lexicon.lexicon import LEXICON_RU
 from aiogram import BaseMiddleware
 from aiogram.exceptions import TelegramBadRequest
+from states.states import FSMChat
 
-cache = TTLCache(maxsize=10000, ttl=3600)
 
 class MaxTicketsMiddleware(BaseMiddleware):
     async def __call__(self, handler, event, data):
         if event.data == "new_ticket":
             user = data.get("event_from_user")
 
-            if user.id in cache:
-                tickets = cache[user.id]
+            if user.id in tickets_cache:
+                tickets = tickets_cache[user.id]
 
             else:
-                cache[user.id] = 0
+                tickets_cache[user.id] = 0
                 tickets = 1
 
-            cache[user.id] += 1
+            tickets_cache[user.id] += 1
 
             if tickets >= 3:
                 try:
@@ -29,5 +29,32 @@ class MaxTicketsMiddleware(BaseMiddleware):
                 return
 
         return await handler(event, data)            
+
+
+class MaxMessagesMiddleware(BaseMiddleware):
+    async def __call__(self, handler, event, data):
+        state = data.get("state")
+        if state:
+
+            user_state = await state.get_state()
+            user = data.get("event_from_user")
+            uid = user.id
+
+            if user_state == FSMChat.in_chat:
+
+                if uid in chat_max_msg:
+                    messages = chat_max_msg[uid]
+
+                else:
+                    chat_max_msg[uid] = 0
+                    messages = 1
+
+                chat_max_msg[uid] += 1
+
+                if messages >= 10:
+                    await event.answer(text=LEXICON_RU["max_msgs"])
+                    return
+
+            return await handler(event, data)
 
         

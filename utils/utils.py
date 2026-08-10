@@ -1,4 +1,4 @@
-from storage.storage import users, tickets, in_chat
+from storage.storage import users, tickets, in_chat, online
 from lexicon.lexicon import LEXICON_RU
 from callbacks.callbacks import TicketsFactory
 from config.config import load_config
@@ -55,18 +55,25 @@ async def get_history(ticket_now: str, update, user_type: str):
 
 
 async def get_online():
+    if online:
+        return online["online_now"]
+    
     url = f"https://api.mcsrvstat.us/3/{domain}"
+
     try:
         async with aiohttp.ClientSession() as session:
             async with session.get(url) as response:
                 result = await response.json()
         online_now = result["players"]["online"]
         max_online = result["players"]["max"]
+
     except Exception as e:
         logger.error("Error when connected to %s. \n%s", url, e)
         online_now = 0
         max_online = 0
-    return f"{online_now}/{max_online}"
+
+    online["online_now"] = f"{online_now}/{max_online}"
+    return online["online_now"]
 
 
 async def send_command(command: str):
@@ -101,10 +108,9 @@ async def chat_poll(bot: Bot):
             resp, _ = await rcon.send_cmd("chatpull")
             if resp:
                 for msg in resp.split("\n"):
-                    if msg:
-                        if in_chat:
-                            for uid in in_chat:
-                                await bot.send_message(chat_id=uid, text=msg)
+                    if msg and in_chat:
+                        for uid in in_chat.keys():
+                            await bot.send_message(chat_id=uid, text=msg)
         except Exception as e:
             logger.error("Error when sending command\nError: %s", e)
             await rcon_connect()
