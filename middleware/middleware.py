@@ -1,8 +1,16 @@
-from storage.storage import tickets_cache, chat_max_msg
+from storage.storage import tickets_cache, chat_max_msg, users
 from lexicon.lexicon import LEXICON_RU
 from aiogram import BaseMiddleware
 from aiogram.exceptions import TelegramBadRequest
 from states.states import FSMChat
+
+
+class IsInDatabase(BaseMiddleware):
+    async def __call__(self, handler, event, data):
+        user = data.get("event_from_user")
+        if str(user.id) not in users:
+            users[str(user.id)] = {}
+        return await handler(event, data)
 
 
 class MaxTicketsMiddleware(BaseMiddleware):

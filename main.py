@@ -2,7 +2,7 @@ from aiogram import Bot, Dispatcher
 from config.config import load_config
 from utils.utils import chat_poll
 from handlers import user, other, lifecycle, user_support, admin_support, admin
-from middleware.middleware import MaxTicketsMiddleware, MaxMessagesMiddleware
+from middleware.middleware import MaxTicketsMiddleware, MaxMessagesMiddleware, IsInDatabase
 import asyncio
 import logging
 
@@ -28,10 +28,12 @@ async def main():
     dp.include_router(user.router)
     dp.include_router(other.router)
 
+    dp.update.outer_middleware(IsInDatabase())
     user_support.router.callback_query.outer_middleware(MaxTicketsMiddleware())
     user.router.message.outer_middleware(MaxMessagesMiddleware())
 
     asyncio.create_task(chat_poll(bot))
+    asyncio.create_task(lifecycle.save_every_hour())
     await dp.start_polling(bot)
 
 asyncio.run(main())

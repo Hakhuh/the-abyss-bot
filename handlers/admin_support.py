@@ -1,14 +1,14 @@
 from lexicon.lexicon import LEXICON_RU
-from storage.storage import users, tickets, admins
+from storage.storage import admins
 from utils.utils import get_tickets, get_history
 from callbacks.callbacks import TicketsFactory
 from keyboards.keyboards import create_inline_kb
 from states.states import FSMSupport
 from aiogram import Router, F
-from aiogram.filters import Command, StateFilter
+from aiogram.filters import StateFilter
 from aiogram.fsm.state import default_state
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery
 
 
 
