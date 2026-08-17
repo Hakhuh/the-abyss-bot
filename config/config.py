@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 from dataclasses import dataclass
 from aiogram.fsm.storage.memory import MemoryStorage
+from functools import lru_cache
 import os
 
 @dataclass
@@ -12,7 +13,7 @@ class log():
 class TgBot():
     token: str
     storage: MemoryStorage
-    admins: str
+    admins: list[int]
 
 @dataclass
 class RCON():
@@ -26,6 +27,7 @@ class Config():
     log: log
     RCON: RCON
 
+@lru_cache(maxsize=1)
 def load_config():
     load_dotenv()
 
@@ -34,14 +36,14 @@ def load_config():
         TgBot(
             token=os.getenv("token"),
             storage=MemoryStorage(),
-            admins=[os.getenv("admin_ids")]
+            admins=os.getenv("admin_ids").split(",")
             ),
         log(
             log_level="INFO",
             format="[%(asctime)s %(levelname)-8s] %(filename)s:%(lineno)d - %(name)s - %(message)s"
             ),
         RCON(
-            rcon_port=os.getenv("rcon_port"),
+            rcon_port=int(os.getenv("rcon_port")),
             rcon_pass=os.getenv("rcon_pass"),
             domain=os.getenv("domain")
             )

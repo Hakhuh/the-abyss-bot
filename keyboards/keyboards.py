@@ -1,6 +1,9 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, BotCommand
 from aiogram.utils.keyboard import InlineKeyboardBuilder
-from utils.utils import get_online
+from storage.storage import online
+import logging
+
+logger = logging.getLogger(__name__)
 
 def create_inline_kb(width: int,
                      *args: str,
@@ -12,22 +15,29 @@ def create_inline_kb(width: int,
     buttons: list[InlineKeyboardButton] = []
 
     if args:
+
         for button in args:
             buttons.append(InlineKeyboardButton(
                 text=button,
                 callback_data=button
             ))
     if kwargs:
+
         for button, text in kwargs.items():
             if not (button.startswith("last_btn") or button.startswith("last_btn_callback")): 
+
                 buttons.append(InlineKeyboardButton(
                     text=text,
                     callback_data=button))
             else:
+
                 if not button.startswith("last_btn_callback"):
                     last_btns[text] = None
+
                 else:
+
                     for lb_text in last_btns.copy():
+
                         if last_btns[lb_text]:
                             continue
                         else:
@@ -48,9 +58,14 @@ def create_inline_kb(width: int,
 
 tickets_kb = create_inline_kb(2, new_ticket="Создать новый тикет", my_tickets="Мои тикеты", start="Назад")
 
-async def get_main_kb():
-    online = await get_online()
-    return create_inline_kb(2, support="Поддержка", chat="Чат с игроками на сервере", last_btn1=f"Онлайн: {online}", last_btn_callback1="online")
+def get_main_kb():
+
+    online_serv = online["online_now"]
+
+    if not online_serv:
+        online_serv = "0/0"
+
+    return create_inline_kb(2, support="Поддержка", chat="Чат с игроками на сервере", last_btn1=f"Онлайн: {online_serv}", last_btn_callback1="online")
 
 menu = [
     BotCommand(command="/start",

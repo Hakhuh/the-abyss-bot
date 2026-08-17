@@ -1,6 +1,6 @@
 from aiogram import Bot, Dispatcher
 from config.config import load_config
-from utils.utils import chat_poll
+from utils.utils import chat_poll, get_online
 from handlers import user, other, lifecycle, user_support, admin_support, admin
 from middleware.middleware import MaxTicketsMiddleware, MaxMessagesMiddleware, IsInDatabase
 import asyncio
@@ -32,8 +32,16 @@ async def main():
     user_support.router.callback_query.outer_middleware(MaxTicketsMiddleware())
     user.router.message.outer_middleware(MaxMessagesMiddleware())
 
-    asyncio.create_task(chat_poll(bot))
-    asyncio.create_task(lifecycle.save_every_hour())
+    tasks = [
+        asyncio.create_task(chat_poll(bot)),
+        asyncio.create_task(get_online()),
+        asyncio.create_task(lifecycle.save_every_five_minutes())
+        ]
+    
     await dp.start_polling(bot)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except (KeyboardInterrupt, SystemExit):
+        pass

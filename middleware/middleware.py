@@ -1,4 +1,5 @@
 from storage.storage import tickets_cache, chat_max_msg, users
+from utils.utils import new_user
 from lexicon.lexicon import LEXICON_RU
 from aiogram import BaseMiddleware
 from aiogram.exceptions import TelegramBadRequest
@@ -8,8 +9,9 @@ from states.states import FSMChat
 class IsInDatabase(BaseMiddleware):
     async def __call__(self, handler, event, data):
         user = data.get("event_from_user")
-        if str(user.id) not in users:
-            users[str(user.id)] = {}
+        if user:
+            if str(user.id) not in users:
+                new_user(user.id)
         return await handler(event, data)
 
 
@@ -25,8 +27,7 @@ class MaxTicketsMiddleware(BaseMiddleware):
                 tickets_cache[user.id] = 0
                 tickets = 1
 
-            tickets_cache[user.id] += 1
-
+            
             if tickets >= 3:
                 try:
                     await event.message.edit_text(
@@ -35,6 +36,7 @@ class MaxTicketsMiddleware(BaseMiddleware):
                 except TelegramBadRequest:
                     await event.answer()
                 return
+            tickets_cache[user.id] += 1
 
         return await handler(event, data)            
 
@@ -57,12 +59,13 @@ class MaxMessagesMiddleware(BaseMiddleware):
                     chat_max_msg[uid] = 0
                     messages = 1
 
-                chat_max_msg[uid] += 1
 
                 if messages >= 10:
                     await event.answer(text=LEXICON_RU["max_msgs"])
                     return
-
+                chat_max_msg[uid] += 1
+            
             return await handler(event, data)
+            
 
         

@@ -10,7 +10,9 @@ router = Router()
 
 @router.callback_query(F.data == "start")
 async def start_callback_handler(cb: CallbackQuery):
-    main_kb = await get_main_kb()
+
+    main_kb = get_main_kb()
+
     await cb.message.edit_text(
         text=LEXICON_RU["/start"],
         reply_markup=main_kb
