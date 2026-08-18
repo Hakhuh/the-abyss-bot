@@ -64,12 +64,18 @@ All dependency versions are in [requirements.txt](requirements.txt).
 ## Install and run
 
 1. Clone the repository.
-2. Install dependencies:
+2. Create and activate virtual enviroment
+   ```bash
+   python -m venv .venv
+   # Windows: .venv\Scripts\activate
+   # Linux/macOS: source .venv/bin/activate
+   ``` 
+3. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
-3. Create a `.env` file next to `main.py` and fill in the variables from the section below.
-4. Run:
+4. Create a `.env` file next to `main.py` and fill in the variables from the section below.
+5. Run:
    ```bash
    python main.py
    ```

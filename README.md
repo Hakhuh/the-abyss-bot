@@ -64,12 +64,18 @@
 ## Установка и запуск
 
 1. Клонируй репозиторий.
-2. Установи зависимости:
+2. Создай и активируй виртуальное окружение
+   ```bash
+   python -m venv .venv
+   # Windows: .venv\Scripts\activate
+   # Linux/macOS: source .venv/bin/activate
+   ``` 
+3. Установи зависимости:
    ```bash
    pip install -r requirements.txt
    ```
-3. Создай файл `.env` рядом с `main.py` и заполни переменные из раздела ниже.
-4. Запусти:
+4. Создай файл `.env` рядом с `main.py` и заполни переменные из раздела ниже.
+5. Запусти:
    ```bash
    python main.py
    ```
