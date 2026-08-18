@@ -24,7 +24,7 @@
 
 **Админ**
 
-![Админ комманда "/command"](assets/admin_demo.gif)
+![Админ команда "/command"](assets/admin_demo.gif)
 
 ## Возможности
 
