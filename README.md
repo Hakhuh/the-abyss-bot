@@ -1,3 +1,13 @@
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
+![aiogram](https://img.shields.io/badge/aiogram-3.x-blue)
+![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)
+
+[English version](README.en.md)
+
+# The Abyss bot
+
+Телеграм-бот для сервера Minecraft the-abyss (`play.the-abyss.ru`). Через него игроки связываются с поддержкой сервера и переписываются с игроками в игре, не заходя в Minecraft.
+
 ## Превью
 
 **Старт бота**
@@ -15,16 +25,6 @@
 **Админ**
 
 ![Админ комманда "/command"](assets/admin_demo.gif)
-
-![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
-![aiogram](https://img.shields.io/badge/aiogram-3.x-blue)
-![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)
-
-[English version](README.en.md)
-
-# The Abyss bot
-
-Телеграм-бот для сервера Minecraft the-abyss (`play.the-abyss.ru`). Через него игроки связываются с поддержкой сервера и переписываются с игроками в игре, не заходя в Minecraft.
 
 ## Возможности
 

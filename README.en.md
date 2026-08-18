@@ -1,3 +1,13 @@
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
+![aiogram](https://img.shields.io/badge/aiogram-3.x-blue)
+![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)
+
+[Русская версия](README.md)
+
+# The Abyss bot
+
+A Telegram bot for the-abyss Minecraft server (`play.the-abyss.ru`). It lets players reach server support and talk to in-game players without opening Minecraft.
+
 ## Demo
 
 **Bot start**
@@ -15,16 +25,6 @@
 **Admin**
 
 ![Admin command "/command"](assets/admin_demo.gif)
-
-![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
-![aiogram](https://img.shields.io/badge/aiogram-3.x-blue)
-![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)
-
-[Русская версия](README.md)
-
-# The Abyss bot
-
-A Telegram bot for the-abyss Minecraft server (`play.the-abyss.ru`). It lets players reach server support and talk to in-game players without opening Minecraft.
 
 ## Features
 
